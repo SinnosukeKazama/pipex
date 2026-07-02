@@ -1,0 +1,133 @@
+[wc][op][filename]
+
+[wc][-c]out:文字数 
+[wc][-l]out:行数 
+[wc][-w]out:単語数 
+
+int open(const char *pathname, int flags);
+int open(const char *pathname, int flags, mode_t mode);
+返り値
+ファイルディスクリプタ(rt>0)またはエラー(rt<0)
+引数
+1)file path
+2)ファイルのオープンモード
+O_RDONLY: 読み取り専用で開く。
+O_WRONLY: 書き込み専用で開く。
+O_RDWR: 読み書き両用で開く。
+O_CREAT: ファイルが存在しない場合、新規作成する。
+O_APPEND: 書き込み時に追記モードで開く。
+3)新規作成時のパーミッションmode
+---------------------------
+int pipe(int *pipefd);     // ポインター記法
+int pipe(int pipefd[]);    // 配列記法（サイズ未指定）
+int pipe(int pipefd[2]);   // 配列記法（サイズ指定）
+
+引数：
+pipefd[2]：2つの整数配列（ファイルディスクリプタを格納）
+pipefd[0]：読み取り用fd（read end）
+pipefd[1]：書き込み用fd（write end）
+返り値：
+成功時0,失敗時-1
+その他の詳細:
+https://zenn.dev/uta_san1012/articles/ff069e9756340f
+-------------
+ pid_t fork(void);
+返り値：
+成功時＊同時に二つの返り値を返します
+	親プロセスには子プロセスのPID（正の整数）
+	子プロセスには0
+失敗時-1
+------------
+int execve(const char *path, char *const argv[], char *const envp[]);
+説明：
+	指定プログラムの実行。
+返り値：
+	成功：戻らない。失敗：-1
+引数:
+	1)プログラムのパス
+	2)プログラムに渡す引数の配列
+	3)プログラムに渡す環境変数の配列（NULLポインタで終端）
+-----
+perror
+-----
+strerror
+-----
+access
+-----
+dup
+--------
+dup2
+-------
+execve
+-------
+exit,  
+----------
+unlink,  
+---------
+wait,  
+----------
+waitpid
+
+
+[WORK LOG]
+---
+20260604:
+パスとコマンドと繋げるとき、コマンドの前に'/'が必要。
+下のような動作が必要。
+command = {/000000}　　-> cpy -> command = {/cat}
+---
+20260609:
+(main flow)
+環境変数から、PATH取得
+PATHを一つずつ分離
+PATHとcommandを結合。
+現環境で実行可能なPATHを探す。それを変数path_commandに書き込む。
+path_commandを実行。
+(execve第二引数について。)
+char	*exargv[] = {"xxx", argv[2], NULL};
+execve();第二引数に与える変数。
+exargv[0]は何でもいい。
+exargv[1]から実行するプログラムに与える引数。
+NULL終端必須。
+---
+20260610:
+t_informationを定義。
+プログラム実行のための変数をここに格納。
+関数init_information　にて、パス探索から、実行可能なパスを変数に格納まで完了させる。
+次回、入力の検査。
+---
+20260612:
+t_information のメンバを追加。command_and_option, infile, outfile.
+次回、./a.out infile "cmd op" の書式を実装する。
+---
+20260613:
+t_cmdを定義。
+次回、cmd系の初期化関数を実装する（既存を書き換え）。
+---
+20260614:
+次回、fork関数を理解挿入。
+---
+20260615:
+(dup2)
+int dup2(int oldfd, int newfd);
+
+(fork)
+pid=-1,error
+pid=0,子供プロセス
+pid>0,親プロセス
+
+fd[0],child1,cmd1, 読み取り
+fd[1],child2,cmd2, 書き込み
+---
+pipeとは、
+1)メッセージストリームである。
+2)プロセス1,プロセス2間を繋ぐ。
+3)1ストリームにつき、一方行。
+---
+20260618:
+次回、動作テスト。ポンチ絵。
+
+
+123
+
+2344
